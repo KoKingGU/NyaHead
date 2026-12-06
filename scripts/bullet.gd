@@ -32,5 +32,6 @@ func _on_body_entered(body: Node) -> void:
 
 
 func _draw() -> void:
-	draw_circle(Vector2.ZERO, 8.0, Color(1.0, 0.9, 0.3))
-	draw_circle(Vector2.ZERO, 4.0, Color(1.0, 1.0, 0.8))
+	draw_circle(Vector2.ZERO, 9.5, Color(0.102, 0.078, 0.110))
+	draw_circle(Vector2.ZERO, 6.5, Color(1.0, 0.93, 0.55))
+	draw_circle(Vector2(-1.5, -1.5), 2.5, Color(1.0, 1.0, 0.95))

@@ -4,6 +4,7 @@ extends Node2D
 const PLAYER := preload("res://scripts/player.gd")
 const DUMMY := preload("res://scripts/dummy.gd")
 const FLOOR_Y: float = 620.0
+const INK := Color(0.102, 0.078, 0.110)
 
 var player
 var hazard: Area2D
@@ -13,19 +14,20 @@ var message_label: Label
 
 func _ready() -> void:
 	$Version.text = BuildInfo.VERSION
+	$Version.add_theme_color_override("font_color", INK)
 
 	var bg := ColorRect.new()
-	bg.color = Color(0.13, 0.12, 0.2)
+	bg.color = Color(0.925, 0.863, 0.678)
 	bg.position = Vector2(-3000, -2000)
 	bg.size = Vector2(7000, 4000)
 	bg.z_index = -10
 	add_child(bg)
 
-	_make_block(Rect2(-600, FLOOR_Y, 2480, 400), Color(0.3, 0.26, 0.4))
-	_make_block(Rect2(-40, -600, 40, 1400), Color(0.3, 0.26, 0.4))
-	_make_block(Rect2(1280, -600, 40, 1400), Color(0.3, 0.26, 0.4))
-	_make_block(Rect2(380, 520, 200, 16), Color(0.5, 0.45, 0.65), true)
-	_make_block(Rect2(700, 420, 220, 16), Color(0.5, 0.45, 0.65), true)
+	_make_block(Rect2(-600, FLOOR_Y, 2480, 400), Color(0.33, 0.24, 0.2))
+	_make_block(Rect2(-40, -600, 40, 1400), Color(0.33, 0.24, 0.2))
+	_make_block(Rect2(1280, -600, 40, 1400), Color(0.33, 0.24, 0.2))
+	_make_block(Rect2(380, 520, 200, 16), Color(0.62, 0.45, 0.32), true)
+	_make_block(Rect2(700, 420, 220, 16), Color(0.62, 0.45, 0.32), true)
 
 	hazard = Area2D.new()
 	hazard.collision_layer = 0
@@ -48,7 +50,7 @@ func _ready() -> void:
 	add_child(dummy)
 
 	player = PLAYER.new()
-	player.position = Vector2(200, FLOOR_Y - 36)
+	player.position = Vector2(200, FLOOR_Y - 50)
 	add_child(player)
 	player.hp_changed.connect(_on_hp_changed)
 	player.died.connect(_on_died)
@@ -58,14 +60,17 @@ func _ready() -> void:
 	hp_label = Label.new()
 	hp_label.position = Vector2(16, 12)
 	hp_label.add_theme_font_size_override("font_size", 28)
+	hp_label.add_theme_color_override("font_color", INK)
 	hud.add_child(hp_label)
 	var help := Label.new()
 	help.position = Vector2(16, 56)
 	help.text = "A/D — ход, W/S — прицел (8 направлений), Пробел/K — прыжок, J/X/ЛКМ — огонь, Shift/L — рывок, C/I — зафиксировать прицел, R — заново"
+	help.add_theme_color_override("font_color", INK)
 	hud.add_child(help)
 	message_label = Label.new()
 	message_label.position = Vector2(480, 300)
 	message_label.add_theme_font_size_override("font_size", 40)
+	message_label.add_theme_color_override("font_color", INK)
 	hud.add_child(message_label)
 	_on_hp_changed(player.hp, player.MAX_HP)
 
@@ -106,5 +111,10 @@ func _make_block(rect: Rect2, color: Color, one_way: bool = false) -> StaticBody
 	vis.size = rect.size
 	vis.position = -rect.size / 2.0
 	body.add_child(vis)
+	var edge := ColorRect.new()
+	edge.color = Color(0.102, 0.078, 0.110)
+	edge.size = Vector2(rect.size.x, 5.0)
+	edge.position = Vector2(-rect.size.x / 2.0, -rect.size.y / 2.0)
+	body.add_child(edge)
 	add_child(body)
 	return body

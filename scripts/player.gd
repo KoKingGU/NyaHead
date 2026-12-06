@@ -20,7 +20,8 @@ const DASH_COOLDOWN: float = 0.35
 const SHOOT_INTERVAL: float = 0.12
 const MAX_HP: int = 3
 const INVULN_TIME: float = 1.2
-const SIZE: Vector2 = Vector2(40, 70)
+const SIZE: Vector2 = Vector2(44, 100)
+const VISUAL := preload("res://scripts/player_visual.gd")
 
 var hp: int = MAX_HP
 var facing: float = 1.0
@@ -49,6 +50,9 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	var visual: Node2D = VISUAL.new()
+	visual.position = Vector2(0.0, SIZE.y / 2.0)   # начало рисунка — на уровне ступней
+	add_child(visual)
 	hp_changed.emit(hp, MAX_HP)
 
 
@@ -111,7 +115,6 @@ func _physics_process(delta: float) -> void:
 		_shoot()
 
 	modulate.a = 0.4 if (invuln > 0.0 and int(invuln * 20.0) % 2 == 0) else 1.0
-	queue_redraw()
 
 
 func _update_aim(input_vec: Vector2, on_floor: bool) -> void:
@@ -132,7 +135,7 @@ func _shoot() -> void:
 	shoot_timer = SHOOT_INTERVAL
 	var b = BULLET.new()
 	b.direction = aim
-	b.position = position + Vector2(0.0, -8.0) + aim * 40.0
+	b.position = position + Vector2(facing * 7.0, 50.0 - 56.0) + aim * 42.0
 	get_parent().add_child(b)
 
 
@@ -146,16 +149,3 @@ func take_damage(amount: int) -> void:
 	if hp <= 0:
 		dead = true
 		died.emit()
-
-
-func _draw() -> void:
-	var body_color := Color(0.55, 0.85, 1.0) if not dashing else Color(0.85, 0.95, 1.0)
-	var half: Vector2 = SIZE / 2.0
-	draw_rect(Rect2(-half, SIZE), body_color)
-	# Кошачьи ушки
-	draw_colored_polygon(PackedVector2Array([Vector2(-19, -35), Vector2(-7, -35), Vector2(-17, -54)]), body_color)
-	draw_colored_polygon(PackedVector2Array([Vector2(7, -35), Vector2(19, -35), Vector2(17, -54)]), body_color)
-	# Глаз в сторону взгляда
-	draw_circle(Vector2(facing * 9.0, -18.0), 4.0, Color(0.1, 0.1, 0.2))
-	# Ствол в сторону прицела
-	draw_line(Vector2(0.0, -8.0), Vector2(0.0, -8.0) + aim * 34.0, Color.WHITE, 6.0)
