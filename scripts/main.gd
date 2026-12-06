@@ -48,7 +48,7 @@ func _ready() -> void:
 	add_child(dummy)
 
 	player = PLAYER.new()
-	player.position = Vector2(200, FLOOR_Y - 50)
+	player.position = Vector2(200, FLOOR_Y - 36)
 	add_child(player)
 	player.hp_changed.connect(_on_hp_changed)
 	player.died.connect(_on_died)
