@@ -20,7 +20,9 @@ const DASH_COOLDOWN: float = 0.35
 const SHOOT_INTERVAL: float = 0.12
 const MAX_HP: int = 3
 const INVULN_TIME: float = 1.2
-const SIZE: Vector2 = Vector2(40, 70)
+const SIZE: Vector2 = Vector2(44, 100)
+const SPRITE_SCALE: float = 0.45
+const RUN_FPS: float = 12.0
 
 var hp: int = MAX_HP
 var facing: float = 1.0
@@ -37,6 +39,8 @@ var shoot_timer: float = 0.0
 var invuln: float = 0.0
 var dead: bool = false
 
+var sprite: AnimatedSprite2D
+
 
 func _init() -> void:
 	collision_layer = 2   # слой 2: игрок
@@ -49,7 +53,49 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	_build_sprite()
 	hp_changed.emit(hp, MAX_HP)
+
+
+func _build_sprite() -> void:
+	var frames := SpriteFrames.new()
+	frames.remove_animation("default")
+	frames.add_animation("run")
+	frames.set_animation_speed("run", RUN_FPS)
+	frames.set_animation_loop("run", true)
+	for i in range(1, 9):
+		frames.add_frame("run", load("res://assets/player/run_%02d.png" % i))
+	# Пока нарисован только бег: остальные состояния используют его кадры.
+	_single_frame_anim(frames, "idle", "res://assets/player/run_01.png")
+	_single_frame_anim(frames, "jump", "res://assets/player/run_04.png")
+	_single_frame_anim(frames, "dash", "res://assets/player/run_08.png")
+	sprite = AnimatedSprite2D.new()
+	sprite.sprite_frames = frames
+	sprite.scale = Vector2(SPRITE_SCALE, SPRITE_SCALE)
+	var tex: Texture2D = frames.get_frame_texture("run", 0)
+	# Низ рисунка совпадает с низом коллизии (ноги стоят на земле).
+	sprite.position = Vector2(0.0, SIZE.y / 2.0 - tex.get_height() * SPRITE_SCALE / 2.0)
+	add_child(sprite)
+	sprite.play("idle")
+
+
+func _single_frame_anim(frames: SpriteFrames, anim: String, path: String) -> void:
+	frames.add_animation(anim)
+	frames.set_animation_loop(anim, false)
+	frames.add_frame(anim, load(path))
+
+
+func _update_animation(on_floor: bool) -> void:
+	var anim: String = "idle"
+	if dashing:
+		anim = "dash"
+	elif not on_floor:
+		anim = "jump"
+	elif absf(velocity.x) > 30.0:
+		anim = "run"
+	if sprite.animation != anim:
+		sprite.play(anim)
+	sprite.flip_h = facing < 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -110,6 +156,7 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_pressed("shoot") and shoot_timer <= 0.0:
 		_shoot()
 
+	_update_animation(is_on_floor())
 	modulate.a = 0.4 if (invuln > 0.0 and int(invuln * 20.0) % 2 == 0) else 1.0
 	queue_redraw()
 
@@ -132,7 +179,7 @@ func _shoot() -> void:
 	shoot_timer = SHOOT_INTERVAL
 	var b = BULLET.new()
 	b.direction = aim
-	b.position = position + Vector2(0.0, -8.0) + aim * 40.0
+	b.position = position + Vector2(0.0, -20.0) + aim * 56.0
 	get_parent().add_child(b)
 
 
@@ -149,13 +196,5 @@ func take_damage(amount: int) -> void:
 
 
 func _draw() -> void:
-	var body_color := Color(0.55, 0.85, 1.0) if not dashing else Color(0.85, 0.95, 1.0)
-	var half: Vector2 = SIZE / 2.0
-	draw_rect(Rect2(-half, SIZE), body_color)
-	# Кошачьи ушки
-	draw_colored_polygon(PackedVector2Array([Vector2(-19, -35), Vector2(-7, -35), Vector2(-17, -54)]), body_color)
-	draw_colored_polygon(PackedVector2Array([Vector2(7, -35), Vector2(19, -35), Vector2(17, -54)]), body_color)
-	# Глаз в сторону взгляда
-	draw_circle(Vector2(facing * 9.0, -18.0), 4.0, Color(0.1, 0.1, 0.2))
-	# Ствол в сторону прицела
-	draw_line(Vector2(0.0, -8.0), Vector2(0.0, -8.0) + aim * 34.0, Color.WHITE, 6.0)
+	# Указатель прицела (потом заменим на нарисованное оружие).
+	draw_line(Vector2(0.0, -20.0) + aim * 30.0, Vector2(0.0, -20.0) + aim * 44.0, Color(1, 1, 1, 0.85), 4.0)
