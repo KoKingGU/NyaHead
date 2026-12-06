@@ -8,6 +8,10 @@ config/description="NyaHead — 2D run-and-gun и битвы с боссами"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
+[autoload]
+
+Controls="*res://scripts/controls.gd"
+
 [display]
 
 window/size/viewport_width=1280
